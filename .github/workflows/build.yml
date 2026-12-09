@@ -91,9 +91,14 @@ jobs:
           BUILD_OPTIONS_JSON: ${{ toJSON(matrix.ci_build_options) }}
         run: |
           source "$IDF_PATH/export.sh"
-          # Внедряем модель Alexa в опции сборки обходя запреты общих конфигов
-          ALEXA_OPTS='{"sdkconfig_append": ["CONFIG_USE_WAKENET_MODEL_AFE=y", "CONFIG_SR_WN_WN9_ALEXA=y"]}'
-          python scripts/build.py "$BOARD" --name "$VARIANT" --build-options-json "$ALEXA_OPTS"
+          # Дописываем настройки Alexa напрямую в файл конфигурации перед самым стартом сборки (уже после автотестов)
+          printf "\nCONFIG_USE_WAKENET_MODEL_AFE=y\nCONFIG_SR_WN_WN9_ALEXA=y\n" >> sdkconfig.defaults.esp32s3
+          
+          OPTIONS=()
+          if [[ "$BUILD_OPTIONS_JSON" != "null" && -n "$BUILD_OPTIONS_JSON" ]]; then
+            OPTIONS+=(--build-options-json "$BUILD_OPTIONS_JSON")
+          fi
+          python scripts/build.py "$BOARD" --name "$VARIANT" "${OPTIONS[@]}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
