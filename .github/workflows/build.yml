@@ -82,13 +82,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      - name: Build current variant
-        shell: bash
-        env:
-          BOARD: ${{ matrix.board }}
-          VARIANT: ${{ matrix.name }}
-          BUILD_OPTIONS_JSON: ${{ toJSON(matrix.ci_build_options) }}
+        
       - name: Build current variant
         shell: bash
         env:
