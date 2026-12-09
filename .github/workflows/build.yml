@@ -89,16 +89,23 @@ jobs:
           BOARD: ${{ matrix.board }}
           VARIANT: ${{ matrix.name }}
           BUILD_OPTIONS_JSON: ${{ toJSON(matrix.ci_build_options) }}
+      - name: Build current variant
+        shell: bash
+        env:
+          BOARD: ${{ matrix.board }}
+          VARIANT: ${{ matrix.name }}
+          BUILD_OPTIONS_JSON: ${{ toJSON(matrix.ci_build_options) }}
         run: |
           source "$IDF_PATH/export.sh"
-          # Дописываем настройки Alexa напрямую в файл конфигурации перед самым стартом сборки (уже после автотестов)
-          printf "\nCONFIG_USE_WAKENET_MODEL_AFE=y\nCONFIG_SR_WN_WN9_ALEXA=y\n" >> sdkconfig.defaults.esp32s3
-          
+          echo "" >> sdkconfig.defaults.esp32s3
+          echo "CONFIG_USE_WAKENET_MODEL_AFE=y" >> sdkconfig.defaults.esp32s3
+          echo "CONFIG_SR_WN_WN9_ALEXA=y" >> sdkconfig.defaults.esp32s3
+
           OPTIONS=()
           if [[ "$BUILD_OPTIONS_JSON" != "null" && -n "$BUILD_OPTIONS_JSON" ]]; then
             OPTIONS+=(--build-options-json "$BUILD_OPTIONS_JSON")
           fi
-          python scripts/build.py "$BOARD" --name "$VARIANT" "${OPTIONS[@]}
+          python scripts/build.py "$BOARD" --name "$VARIANT" "${OPTIONS[@]}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
